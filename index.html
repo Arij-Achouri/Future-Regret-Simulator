@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Future Regret Simulator</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- SCANLINES OVERLAY -->
+<div class="scanlines"></div>
+<!-- PIXEL GRID BG -->
+<div class="pixel-bg"></div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 1 — TITLE / INTRO
+════════════════════════════════════ -->
+<section id="screen-title" class="screen active">
+  <div class="title-container">
+    <div class="glitch-wrapper">
+      <h1 class="game-title glitch" data-text="FUTURE REGRET">FUTURE REGRET</h1>
+      <h1 class="game-title glitch sub" data-text="SIMULATOR">SIMULATOR</h1>
+    </div>
+    <p class="title-sub">► YOUR CHOICES. YOUR CONSEQUENCES. YOUR FATE.</p>
+    <div class="title-stats">
+      <div class="stat-pill">⚙ ML ENGINE v2.0</div>
+      <div class="stat-pill">🔒 100% OFFLINE</div>
+      <div class="stat-pill">⚡ NO API KEY</div>
+    </div>
+    <button class="pixel-btn primary blink-border" id="start-btn">
+      <span>▶ START GAME</span>
+    </button>
+    <p class="press-start-hint">— press start to begin —</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+     SCREEN 2 — LOG ACTIONS (CHARACTER BUILD)
+════════════════════════════════════ -->
+<section id="screen-log" class="screen">
+  <div class="hud-bar">
+    <span class="hud-label">◈ DAY LOG</span>
+    <span class="hud-right" id="action-count-hud">0 / 12 ACTIONS</span>
+  </div>
+
+  <div class="log-header">
+    <p class="screen-subtitle">SELECT YOUR ACTIONS FOR TODAY</p>
+    <div class="xp-bar-wrapper">
+      <div class="xp-bar-track">
+        <div class="xp-bar-fill" id="xp-fill"></div>
+      </div>
+      <span class="xp-label" id="xp-label">LOADING...</span>
+    </div>
+  </div>
+
+  <!-- CATEGORY TABS -->
+  <div class="category-tabs" id="category-tabs"></div>
+
+  <!-- ACTION GRID -->
+  <div class="action-grid" id="action-grid"></div>
+
+  <!-- CUSTOM INPUT -->
+  <div class="custom-row">
+    <span class="custom-icon">+</span>
+    <input type="text" id="custom-input" placeholder="TYPE CUSTOM ACTION..." maxlength="40"/>
+    <button class="pixel-btn small" id="add-custom-btn">ADD</button>
+  </div>
+
+  <!-- SELECTED LOG -->
+  <div class="selected-panel" id="selected-panel">
+    <div class="panel-header">◈ TODAY'S LOG <span id="log-count">(0)</span></div>
+    <div id="tags-container" class="tags-row"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="pixel-btn ghost" id="log-back-btn">◀ BACK</button>
+    <button class="pixel-btn primary" id="simulate-btn" disabled>SIMULATE FUTURE ▶</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+     SCREEN 3 — PROCESSING / LOADING
+════════════════════════════════════ -->
+<section id="screen-loading" class="screen">
+  <div class="loading-container">
+    <div class="cpu-grid" id="cpu-grid"></div>
+    <div class="loading-title">ANALYZING TIMELINE...</div>
+    <div class="loading-bar-wrap">
+      <div class="loading-bar-track">
+        <div class="loading-bar-fill" id="loading-fill"></div>
+      </div>
+      <span class="loading-pct" id="loading-pct">0%</span>
+    </div>
+    <div class="loading-log" id="loading-log"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+     SCREEN 4 — RESULTS
+════════════════════════════════════ -->
+<section id="screen-results" class="screen">
+  <div class="hud-bar">
+    <span class="hud-label">◈ SIMULATION RESULTS</span>
+    <span class="hud-right" id="result-date-hud"></span>
+  </div>
+
+  <!-- PLAYER STATS CARD -->
+  <div class="stats-card" id="stats-card">
+    <div class="stats-title">YOUR CURRENT STATS</div>
+    <div class="stats-grid" id="stats-grid"></div>
+  </div>
+
+  <!-- TIMELINE FORK -->
+  <div class="fork-section">
+    <div class="fork-now">▼ TODAY</div>
+    <div class="fork-roads">
+      <div class="fork-road bad-road">☠ BAD PATH</div>
+      <div class="fork-road good-road">★ GOOD PATH</div>
+    </div>
+  </div>
+
+  <!-- ENDINGS -->
+  <div class="endings-grid">
+
+    <div class="ending-card bad-card" id="bad-card">
+      <div class="card-header bad-header">
+        <span class="card-icon">💀</span>
+        <span class="card-badge">BAD ENDING</span>
+        <span class="card-days">+30 DAYS</span>
+      </div>
+      <h3 class="card-title" id="bad-title"></h3>
+      <p class="card-body" id="bad-body"></p>
+      <div class="card-stats" id="bad-stats"></div>
+      <div class="card-quote bad-quote" id="bad-keep"></div>
+    </div>
+
+    <div class="ending-card good-card" id="good-card">
+      <div class="card-header good-header">
+        <span class="card-icon">⚡</span>
+        <span class="card-badge">GOOD ENDING</span>
+        <span class="card-days">+30 DAYS</span>
+      </div>
+      <h3 class="card-title" id="good-title"></h3>
+      <p class="card-body" id="good-body"></p>
+      <div class="card-stats" id="good-stats"></div>
+      <div class="card-quote good-quote" id="good-alt"></div>
+    </div>
+
+  </div>
+
+  <!-- VERDICT -->
+  <div class="verdict-panel">
+    <div class="verdict-title">◈ ORACLE VERDICT</div>
+    <p id="verdict-text" class="verdict-body"></p>
+  </div>
+
+  <!-- CHOICE -->
+  <div class="choice-section">
+    <p class="choice-prompt">► CHOOSE YOUR PATH:</p>
+    <div class="choice-btns">
+      <button class="pixel-btn bad-btn" id="choose-bad">☠ STAY ON THIS PATH</button>
+      <button class="pixel-btn good-btn" id="choose-good">⚡ CHANGE MY FUTURE</button>
+    </div>
+  </div>
+
+  <button class="pixel-btn ghost full-w" id="results-back-btn" style="margin-top:1rem">◀ LOG AGAIN</button>
+</section>
+
+<!-- ═══════════════════════════════════
+     SCREEN 5 — COMMIT / END SCREEN
+════════════════════════════════════ -->
+<section id="screen-commit" class="screen">
+  <div class="commit-wrap" id="commit-wrap"></div>
+</section>
+
+<script src="ml.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
